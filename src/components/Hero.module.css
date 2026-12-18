@@ -1,0 +1,71 @@
+.hero {
+  position: relative;
+  width: var(--column);
+  margin-inline: auto;
+  min-height: calc(100svh - var(--nav-height) - var(--nav-top));
+  padding: clamp(42px, 6vh, 80px) 0 clamp(64px, 11vh, 128px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-lg);
+  align-items: center;
+  isolation: isolate;
+}
+.copy { padding-left: clamp(0px, 2.22vw, 32px); z-index: 1; }
+.copy h1 {
+  margin: 14px 0;
+  font-weight: 700;
+  font-size: clamp(36px, 4vw, 56px);
+  letter-spacing: -.032em;
+  line-height: 1.075;
+  max-width: 13em;
+  text-wrap: balance;
+}
+.role {
+  font-size: clamp(22px, 2.1vw, 30px);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -.037em;
+  color: var(--primary);
+  width: fit-content;
+}
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    .role {
+      background: linear-gradient(105deg, #7444bd, #7055ce 42%, #3469bb 96%);
+      background-clip: text;
+      color: transparent;
+    }
+  }
+}
+.bio { font-size: 16px; line-height: 1.625; color: var(--slate); max-width: 46ch; margin-top: 16px; }
+.actions, .socials { display: flex; flex-wrap: wrap; }
+.actions { gap: 14px; margin-top: 28px; }
+.actions > * { padding: 0 24px; min-height: 50px; }
+.socials { margin-top: 28px; gap: 12px; }
+.socials > * { font-size: 13px; font-weight: 550; gap: 7px; padding: 0 16px; color: var(--slate); }
+@media (max-width: 1100px) {
+  .copy { padding: 0; }
+  .actions > * { padding-inline: 18px; font-size: 13px; min-height: 46px; }
+  .socials > * { padding-inline: 12px; }
+}
+@media (min-width: 760px) and (max-width: 899px) {
+  .hero { gap: 16px; min-height: min(580px, 100svh - 80px); padding-block: 36px 64px; }
+  .copy h1 { font-size: 32px; line-height: 38px; letter-spacing: -.6px; }
+  .actions, .socials { gap: 8px; margin-top: 18px; }
+  .bio { font-size: 15px; line-height: 24px; }
+}
+@media (max-width: 759px) {
+  .hero { display: flex; flex-direction: column; justify-content: center; align-items: stretch; padding: 36px 0 28px; gap: 24px; max-width: 540px; }
+  .copy h1 { font-size: clamp(32px, 8.2vw, 44px); line-height: 1.125; letter-spacing: -.025em; margin: 10px 0; }
+  .bio { font-size: 15px; line-height: 24px; margin-top: 12px; }
+  .actions { gap: 10px; margin-top: 20px; }
+  .actions > * { flex: 1 0 auto; padding-inline: 12px; min-height: 46px; gap: 7px; }
+  .socials { gap: 9px; margin-top: 14px; }
+  .socials > * { font-size: 12px; padding-inline: 12px; }
+}
+.role { max-width: 22ch; text-wrap: balance; }
+.bio { max-width: 35ch; text-wrap: balance; }
+@media(max-width:759px) {
+  .actions > * { padding-inline: 10px; gap: 5px; }
+  .socials > * { padding-inline: 10px; gap: 6px; }
+}

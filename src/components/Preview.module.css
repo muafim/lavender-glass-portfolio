@@ -1,0 +1,14 @@
+.dialog {
+  margin: auto;
+  border: 1px solid white;
+  border-radius: var(--panel-radius);
+  width: min(410px, 90vw);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.dialog::backdrop { background: rgb(20 21 32 / 25%); backdrop-filter: blur(8px); }
+.dialog div { padding: 36px 30px; }
+.dialog button { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; }
+.dialog h2 { margin-block: 16px 8px; letter-spacing: -.03em; }
+.dialog p { color: var(--slate); line-height: 1.6; }

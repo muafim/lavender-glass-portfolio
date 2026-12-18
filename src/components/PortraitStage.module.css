@@ -1,0 +1,115 @@
+.stage {
+  position: relative;
+  margin: auto;
+  width: 100%;
+  max-width: 610px;
+  aspect-ratio: 1.1;
+  isolation: isolate;
+  pointer-events: none;
+}
+.art {
+  position: absolute;
+  width: 78%;
+  height: 103%;
+  left: 9%;
+  top: 0;
+  filter: drop-shadow(4px 16px 12px rgb(61 55 100 / 13%));
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  width: 67%;
+  aspect-ratio: 1;
+  top: 7%;
+  left: 44%;
+  background: url(/images/hero/splash.webp) center / contain no-repeat;
+  opacity: .75;
+  filter: drop-shadow(4px 10px 8px #7773b522);
+}
+.rear, .front, .lens {
+  position: absolute;
+  inset: 19.305% 0 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.rear, .front {
+  /* Lift the dark reflections without flattening the refractive edge. */
+  filter: contrast(.85) brightness(1.065) saturate(.88);
+  opacity: .93;
+}
+.lens {
+  background:
+    linear-gradient(132deg, #fff9, transparent 29%, #d5dcff80 54%, #fff9 75%, #cad7ffad),
+    linear-gradient(24deg, #dee4ff91, #e0d6ffcc 55%, #e5efff99);
+  mask: url(/images/hero/aperture.svg) center / 100% 100% no-repeat;
+  backdrop-filter: blur(10px);
+}
+.rear { background-image: url(/images/hero/glass-rear.webp); }
+.front { background-image: url(/images/hero/glass-front.webp); }
+.cutout {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(9px 9px 12px #41396426);
+  mask: url(/images/hero/torso-mask.svg) center / 100% 100% no-repeat;
+}
+.subject {
+  position: absolute;
+  width: 98%;
+  height: auto;
+  top: 0;
+  left: 2%;
+  mask: url(/images/hero/karina-mask.svg) center / 100% 100% no-repeat;
+}
+.water {
+  position: absolute;
+  background: url(/images/hero/ribbon.webp) center / contain no-repeat;
+  width: 193%;
+  aspect-ratio: 2;
+  top: 35%;
+  left: -53%;
+  transform: rotate(8deg);
+  opacity: .42;
+  mask-image: linear-gradient(to right, transparent, black 34%, black 58%, transparent 85%);
+}
+.shadow {
+  position: absolute;
+  width: 83%;
+  height: 10%;
+  left: 7%;
+  bottom: -4%;
+  background: radial-gradient(ellipse at center, rgb(73 68 128 / 32%), transparent 68%);
+  filter: blur(9px);
+}
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: absolute;
+  bottom: 11%;
+  left: 0;
+  background: linear-gradient(150deg, #fffffff5, #f5f4ffd9);
+  border: 1px solid var(--rim);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow), inset 0 1px 2px white;
+  color: var(--slate);
+  padding: 13px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--tile-radius);
+}
+.badge svg { color: var(--primary); }
+@media (max-width: 960px) {
+  .badge { padding: 10px 12px; font-size: 11px; gap: 6px; border-radius: 14px; bottom: 7%; }
+}
+@media (max-width: 759px) {
+  .stage { max-width: 420px; }
+  .art { left: 10%; width: 80%; }
+  .water { width: 164%; left: -38%; top: 49%; }
+  .stage::before { left: 43%; top: 5%; width: 64%; }
+}
+@media (max-width: 560px) and (max-resolution: 2.25dppx) {
+  .rear { background-image: url(/images/compact/glass-rear.webp); }
+  .front { background-image: url(/images/compact/glass-front.webp); }
+  .stage::before { background-image: url(/images/compact/splash.webp); }
+  .water { background-image: url(/images/compact/ribbon.webp); }
+}

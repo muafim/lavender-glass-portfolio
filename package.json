@@ -1,0 +1,38 @@
+{
+  "name": "karina-wahyu-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint src tests unit playwright.config.ts next.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "test:unit": "tsx --test unit/*.test.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.2.0",
+    "@fontsource/jetbrains-mono": "^5.2.0",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@iconify-json/devicon": "^1.2.93",
+    "@iconify-json/logos": "^1.2.21",
+    "@iconify-json/vscode-icons": "^1.2.108",
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.0"
+  }
+}

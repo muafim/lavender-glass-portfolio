@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1554" preserveAspectRatio="none">
+  <!-- Upper 300 units extend beyond the glass. Only the shoulders and torso are cropped. -->
+  <path fill="#fff" transform="translate(0 300)" d="M0 -300H1254V540L1202 610C1178 731 1078 904 906 1016C748 1119 489 1175 286 1178C146 1179 61 1152 77 1040C103 920 138 827 91 704L30 590L0 520Z"/>
+</svg>
