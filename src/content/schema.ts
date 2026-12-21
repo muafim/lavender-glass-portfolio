@@ -21,10 +21,16 @@ export const profileSchema = z.object({
   email: z.email().nullable(),
 });
 export const timelineEntry = z.object({
-  status: publication, title: text, detail: text, url: httpsUrl.optional(),
+  status: publication, title: text, detail: text.optional(), responsibilities: z.array(text).min(1).optional(), url: httpsUrl.optional(),
   start: z.iso.date().optional(), period: text.optional(), organization: text.optional(), sourcePage: z.number().int().positive().optional(), end: z.iso.date().optional(), ongoing: z.boolean().optional(),
+  location: text.optional(), employmentType: text.optional(), team: text.optional(), project: text.optional(), projectLabel: z.enum(["Project","Subject"]).optional(),
+  companyMarks: z.array(z.discriminatedUnion("kind", [
+    z.object({kind:z.literal("image"), src:z.string().regex(/^\/images\/companies\/[\w-]+\.(png|webp|jpg|avif|svg)$/), alt:text}),
+    z.object({kind:z.literal("initials"), value:z.string().trim().min(1).max(8), label:text}),
+  ])).min(1).optional(),
   expires: z.iso.date().optional(),
-}).refine(e => (!e.end || (e.start && e.end >= e.start)) && (!e.expires || (e.start && e.expires >= e.start)) && !(e.ongoing && e.end), "Invalid timeline dates");
+}).refine(e => Boolean(e.detail || e.responsibilities?.length), "Timeline entries require details")
+  .refine(e => (!e.end || (e.start && e.end >= e.start)) && (!e.expires || (e.start && e.expires >= e.start)) && !(e.ongoing && e.end), "Invalid timeline dates");
 
 const media = z.object({ src: z.string().regex(/^\/images\/[\w/-]+\.(png|webp|jpg|avif|svg)$/), alt: text });
 export const projectSchema = z.object({

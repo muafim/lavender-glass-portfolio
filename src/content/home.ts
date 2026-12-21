@@ -8,8 +8,8 @@ export const showHomeContent = homeStatus === "published" || (preview && homeSta
 // Editorial summaries of pages 2 and 9–22.
 export const about = {
   title: "Strong decisions begin with good data.",
-  introduction: "I’m Karina, a Statistics graduate from Institut Teknologi Sepuluh Nopember. My work spans data analytics, market intelligence, business analysis and AI product development.",
-  interests: "I’ve studied container traffic, forecast air quality and interviewed job seekers about interview practice. I use statistical models, dashboards and prototypes to help teams decide what to do next.",
+  introduction: "I’m Karina, a Statistics graduate from Institut Teknologi Sepuluh Nopember with hands-on experience in data analysis, data visualization, statistical modeling, dashboard development and reporting.",
+  interests: "My work spans logistics, food manufacturing, government, consulting and social research. I turn raw data into actionable insights through analysis, visualization, clustering and predictive modeling using Python, R, SQL, Excel, SPSS, Looker Studio and Power BI.",
 };
 export const focusAreas = [
   ["Data Analytics", "Turn operational records into dashboards that show where performance is changing."],
@@ -40,6 +40,7 @@ export type JourneyGroup = {
   id:"experience"|"education"|"organizations"|"certifications";
   title:string; label:string; entries:z.input<typeof timelineEntry>[];
 };
+export type TimelineEntry = z.input<typeof timelineEntry>;
 const committee = z.tuple([text,text,text]);
 export const committees = committee.array().parse([
   ["LKMM TD IX Super Nova","Speaker","May 2025"],
@@ -79,19 +80,59 @@ const credentials = [
   ["Leadership Organization Training","HIMASTA-ITS"],
 ];
 
-export const journey:JourneyGroup[] = [
-  {id:"experience",label:"Professional journey",title:"Work Experience",entries:[
-    {status:"published",sourcePage:9,title:"Marketing Data Analyst",organization:"PT Pelindo Terminal Petikemas",period:"Jul – Sep",
-     detail:"I visualized monthly container throughput in boxes and TEUs across 22+ terminals to monitor operational performance and traffic trends. I compiled and analyzed market share across those terminals for competitive analysis. I also designed the Visit One-on-One workflow to standardize customer visits for the Key Account Management team and documented key business discussions in meeting minutes."},
-    {status:"published",sourcePage:10,title:"AI Product Manager",organization:"Gapaian",period:"May – Oct",
-     detail:"I conducted 25+ user interviews and researched the market to identify customer needs and turn pain points into product hypotheses. I designed the end-to-end AI Mock Interview prototype that informed the feature implemented on the production website. I translated user insights into product requirements documents and developed learning modules and job preparation materials for the SIAP KERJA career readiness curriculum."},
-    {status:"published",sourcePage:11,title:"Data & Monitoring (Research Assistant)",organization:"Pusat Studi PDPM ITS",
-     detail:"I supported data collection and administrative documentation for 55 UMi/UMKM businesses, 30 students and 25 lectures. I prepared six analytical reports in three months on program milestones and participant outcomes. I coordinated with five cross-functional team members to align implementation with the reporting schedule."},
-    {status:"published",sourcePage:11,title:"Data Entry & Validator",organization:"Pusat Studi PDPM ITS",
-     detail:"I entered and validated 458 survey responses from five districts in East and Central Java, checking for completeness and consistency before analysis. I cleaned and checked 90+ records for errors to prepare the dataset for statistical analysis."},
-    {status:"published",sourcePage:12,title:"Data Scientist",organization:"Pemerintah Kota Surabaya",period:"Jan – Feb",
-     detail:"I applied K-Modes clustering to seven years of social violence data (2018–2024), identifying four high-risk demographic segments. This informed a city policy review concerning an estimated 5,000+ victims. I built a Looker Studio dashboard, evaluated two public service programs using SPSS and Excel, and reported findings to internal stakeholders."},
+export const experiences:TimelineEntry[] = timelineEntry.array().parse([
+  {status:"published",sourcePage:1,title:"HR Data Analyst Intern at Payroll & Management System",organization:"PT Bumi Menara Internusa",period:"Sep 2026 – Present",location:"Surabaya, Indonesia",employmentType:"Intern",companyMarks:[{kind:"image",src:"/images/companies/bumi-menara-internusa.svg",alt:"Bumi Menara Internusa logo"}],responsibilities:[
+    "Developed interactive Looker Studio KPI dashboards to monitor production performance and operational efficiency across multiple plants, covering production output, manpower productivity, service rate, quality performance, and inventory metrics.",
+    "Processed, cleaned, and validated SAP and non-SAP data, verified calculations, and consolidated Excel-based reports.",
+    "Performed data reconciliation, KPI calculations, data validation, and reporting analysis for operational metrics, including production variance, manpower utilization, BOM yield, deadstock, stock opname, complaint, claim-return-rework, and service rate.",
+    "Designed KPI reporting workflows, database structures, and dashboard prototypes, collaborating with the IT team to define data requirements and develop a web-based reporting system for BOD and internal stakeholders.",
   ]},
+  {status:"published",sourcePage:1,title:"Research Assistant (Analyst)",organization:"PT ITS Tekno Sains × Kementerian Komunikasi dan Digital",period:"Sep 2026 – Nov 2026",location:"Remote",team:"PT ITS Tekno Sains · Kementerian Komunikasi dan Digital",companyMarks:[
+    {kind:"image",src:"/images/companies/its-tekno-sains.webp",alt:"PT ITS Tekno Sains logo"},
+    {kind:"image",src:"/images/companies/komdigi.svg",alt:"Kementerian Komunikasi dan Digital logo"},
+  ],project:"Community Satisfaction Index (CSI), Service Quality Perception Index (SQPI), & Anti-Corruption Perception Index (ACPI)",responsibilities:[
+    "Designed survey methodology, developed research frameworks and report structures, determined sampling techniques, and calculated sample sizes.",
+    "Conducted data validation and statistical analysis of the 9 SKM assessment elements based on PermenPANRB No. 14/2017, and IKM evaluation including IPKP and IPAK assessment results.",
+    "Developed data-driven recommendations for public service improvements and prepared analytical reports for 3 directorates covering 8 public services.",
+  ]},
+  {status:"published",sourcePage:1,title:"AI Product Manager Intern",organization:"Gapaian",period:"May 2026 – Oct 2026",location:"Remote",employmentType:"Intern",team:"Product & Research Team",companyMarks:[{kind:"image",src:"/images/companies/gapaian.webp",alt:"Gapaian logo"}],responsibilities:[
+    "Conducted 25+ user interviews and market research to uncover user pain points, validate product hypotheses, and identify opportunities for new feature development.",
+    "Owned the development of 3 product initiatives from concept to prototype, including AI Mock Interview, Application Tracker, and Career Curriculum, translating user insights into PRDs, product flows, feature requirements, and interactive prototypes.",
+    "Built the Career Curriculum feature from scratch, defining its structure, key features, learning journey, and curriculum content to support users’ career development.",
+    "Performed pre-release product testing and quality control, identifying functional and usability issues before features were published to production.",
+  ]},
+  {status:"published",sourcePage:2,title:"Marketing Data Analyst Intern at Commercial & Customer Relations Department",organization:"PT Pelindo Terminal Petikemas (SPTP)",period:"Jul 2026 – Sep 2026",location:"Surabaya, Indonesia",employmentType:"Intern",companyMarks:[{kind:"image",src:"/images/companies/pelindo-terminal-petikemas.svg",alt:"Pelindo Terminal Petikemas logo"}],responsibilities:[
+    "Analyzed and visualized monthly container traffic performance across 22+ container terminals, using Excel and Python to monitor BOX and TEUs throughput, identify traffic trends, and support commercial performance evaluation.",
+    "Compiled, cleaned, and analyzed market share data across 22+ domestic and international container terminals using Excel, supporting competitive analysis and commercial decision-making.",
+    "Designed and standardized the end-to-end workflow for the Visit One-on-One customer engagement program, improving consistency in customer visit documentation and feedback collection for the Key Account Management (KAM) team.",
+    "Prepared meeting minutes and documented key business discussions, ensuring accurate tracking of action items and operational decisions.",
+  ]},
+  {status:"published",sourcePage:2,title:"Private Tutor Freelance",organization:"Eduprima Education Group",period:"Apr 2026 – Jun 2026",location:"Surabaya, Indonesia",employmentType:"Freelance",companyMarks:[{kind:"image",src:"/images/companies/eduprima.svg",alt:"Eduprima Education Group logo"}],projectLabel:"Subject",project:"Statistics for Business & Management",responsibilities:[
+    "Developed customized learning materials and guided students in solving statistical problems, interpreting results, and preparing for assignments and examinations.",
+  ]},
+  {status:"published",sourcePage:2,title:"Project Assistant Intern (Data & Monitoring)",organization:"Pusat Studi Potensi Daerah dan Pemberdayaan Masyarakat (PDPM) ITS",period:"Aug 2025 – Dec 2025",location:"Surabaya, Indonesia",employmentType:"Intern",companyMarks:[{kind:"image",src:"/images/companies/pdpm-its.webp",alt:"PDPM ITS logo mark"}],project:"Gerakan 1000 Digital Marketing UMi/UMKM",responsibilities:[
+    "Collected, organized, and monitored program data covering 55 UMi/UMKM, 30 students, and 25 lecturers, supporting structured tracking of participant activities and program progress.",
+    "Prepared 6 periodic analytical reports within 3 months by consolidating program data, milestones, and participant outcomes to support evidence-based decision-making by project leads.",
+    "Coordinated data and reporting requirements with 5 cross-functional team members, ensuring timely data updates and alignment with project timelines.",
+  ]},
+  {status:"published",sourcePage:2,title:"Data Entry & Validator",organization:"Pusat Studi Potensi Daerah dan Pemberdayaan Masyarakat (PDPM) ITS",period:"Aug 2025 – Oct 2025",location:"Surabaya, Indonesia",companyMarks:[{kind:"image",src:"/images/companies/pdpm-its.webp",alt:"PDPM ITS logo mark"}],project:"Annual Non-Tobacco Income of Contracted Tobacco Farmers in Indonesia (Sadhana)",responsibilities:[
+    "Entered and validated 458 survey responses collected across 5 districts in East Java and Central Java, conducting completeness and consistency checks to ensure data quality prior to analysis.",
+    "Cleaned and reviewed 90+ records to identify and resolve data errors and inconsistencies, improving dataset accuracy and readiness for statistical analysis.",
+  ]},
+  {status:"published",sourcePage:2,title:"Data Scientist Intern at Information Technology Team",organization:"DP3APPKB Pemerintah Kota Surabaya",period:"Jan 2025 – Feb 2025",location:"Surabaya, Indonesia",employmentType:"Intern",companyMarks:[{kind:"image",src:"/images/companies/dp3appkb-surabaya.webp",alt:"DP3APPKB Pemerintah Kota Surabaya logo"}],responsibilities:[
+    "Analyzed a 7-year social violence dataset (2018–2024) using Python and K-Modes clustering, identifying 4 high-risk demographic segments that informed a city-level policy review affecting an estimated 5,000+ victims.",
+    "Developed an interactive Looker Studio dashboard to visualize clustering results and demographic patterns, enabling stakeholders to explore findings and support evidence-based policy evaluation.",
+    "Evaluated the effectiveness of 2 public service programs using SPSS and Excel, analyzing program outcomes and generating recommendations that were adopted for internal program assessment.",
+    "Prepared analytical reports and communicated data-driven findings to internal stakeholders, translating statistical analysis into actionable insights for policy and program evaluation.",
+  ]},
+  {status:"published",sourcePage:2,title:"E-Numerator Freelance",organization:"CESSDA",period:"Dec 2023 – Jan 2024",location:"Surabaya, Indonesia",employmentType:"Freelance",companyMarks:[{kind:"initials",value:"C",label:"CESSDA initials"}],responsibilities:[
+    "Conducted field interviews with 30+ respondents in 2 weeks following protocols to ensure data quality and consistency.",
+    "Validated and entered 30+ survey records into electronic data collection systems, performing quality checks that maintained data accuracy throughout the collection period.",
+  ]},
+]);
+
+export const journey:JourneyGroup[] = [
+  {id:"experience",label:"Professional journey",title:"Work Experience",entries:experiences},
   {id:"education",label:"Academic background",title:"Education",entries:[
     {status:"published",sourcePage:2,title:"Statistics",organization:"Institut Teknologi Sepuluh Nopember",
      detail:"GPA 3.60 · Cum Laude"},

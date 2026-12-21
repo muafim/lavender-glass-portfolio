@@ -3,10 +3,12 @@ import { preview } from "@/content/mode";
 import { committees, publications, type JourneyGroup } from "@/content/home";
 import { Icon } from "../Icon";
 import styles from "./Home.module.css";
+import { ExperienceTimeline } from "./ExperienceTimeline";
 
 export function Timeline({group}: {group: JourneyGroup}) {
   const entries = timelineEntry.array().parse(group.entries).filter(e => visible(e.status, preview));
-  const expandable = group.id === "experience" || group.id === "organizations";
+  if (group.id === "experience") return <ExperienceTimeline entries={entries}/>;
+  const expandable = group.id === "organizations";
   return (
     <section id={group.id} tabIndex={-1} className={styles.plane} aria-labelledby={group.id + "-title"}>
       <p className="eyebrow">{group.label}</p>

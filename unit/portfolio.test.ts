@@ -5,6 +5,10 @@ import { profileSchema, visible, timelineEntry, collection, type ProjectCard } f
 import { contactSchema, draftSchema, messageText } from "../src/lib/contact";
 import { limiter, mailConfig, handleContact } from "../src/lib/mail";
 import { allowIndexing, siteOrigin } from "../src/lib/site";
+import { about, experiences } from "../src/content/home";
+import { profile as contentProfile } from "../src/content/profile";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 
 const profile = {name:"Test",status:"preview",role:"Example",bio:"Example",cv:"/documents/cv.pdf",
   github:"https://github.com/example",linkedin:"https://www.linkedin.com/in/example",email:"test@example.invalid"};
@@ -52,6 +56,44 @@ test("timeline rejects impossible date ranges",()=>{
   const entry = {status:"published",title:"Test",detail:"Example",start:"2025-01-01"};
   assert.equal(timelineEntry.safeParse(entry).success,true);
   assert.equal(timelineEntry.safeParse({...entry,end:"2024-01-01"}).success,false);
+});
+test("CV experience content includes all nine roles in reverse chronological order",()=>{
+  assert.equal(experiences.length,9);
+  assert.deepEqual(experiences.map(item=>[item.organization,item.title,item.period]),[
+    ["PT Bumi Menara Internusa","HR Data Analyst Intern at Payroll & Management System","Sep 2026 – Present"],
+    ["PT ITS Tekno Sains × Kementerian Komunikasi dan Digital","Research Assistant (Analyst)","Sep 2026 – Nov 2026"],
+    ["Gapaian","AI Product Manager Intern","May 2026 – Oct 2026"],
+    ["PT Pelindo Terminal Petikemas (SPTP)","Marketing Data Analyst Intern at Commercial & Customer Relations Department","Jul 2026 – Sep 2026"],
+    ["Eduprima Education Group","Private Tutor Freelance","Apr 2026 – Jun 2026"],
+    ["Pusat Studi Potensi Daerah dan Pemberdayaan Masyarakat (PDPM) ITS","Project Assistant Intern (Data & Monitoring)","Aug 2025 – Dec 2025"],
+    ["Pusat Studi Potensi Daerah dan Pemberdayaan Masyarakat (PDPM) ITS","Data Entry & Validator","Aug 2025 – Oct 2025"],
+    ["DP3APPKB Pemerintah Kota Surabaya","Data Scientist Intern at Information Technology Team","Jan 2025 – Feb 2025"],
+    ["CESSDA","E-Numerator Freelance","Dec 2023 – Jan 2024"],
+  ]);
+  assert.deepEqual(experiences.map(item=>item.location),[
+    "Surabaya, Indonesia","Remote","Remote","Surabaya, Indonesia","Surabaya, Indonesia",
+    "Surabaya, Indonesia","Surabaya, Indonesia","Surabaya, Indonesia","Surabaya, Indonesia",
+  ]);
+  assert.equal(experiences[1].project,"Community Satisfaction Index (CSI), Service Quality Perception Index (SQPI), & Anti-Corruption Perception Index (ACPI)");
+  assert.equal(experiences[4].project,"Statistics for Business & Management");
+  assert.equal(experiences[5].project,"Gerakan 1000 Digital Marketing UMi/UMKM");
+  assert.equal(experiences[6].project,"Annual Non-Tobacco Income of Contracted Tobacco Farmers in Indonesia (Sadhana)");
+  assert.ok(experiences.every(item=>item.responsibilities && item.responsibilities.length>0));
+  assert.match(about.introduction,/Statistics graduate from Institut Teknologi Sepuluh Nopember/);
+  assert.match(about.interests,/logistics, food manufacturing, government, consulting and social research/);
+  assert.equal(contentProfile.role,"Data Analyst & Reporting");
+});
+test("experience marks use local published assets or an explicit licensed-logo fallback",()=>{
+  const localSources = experiences.flatMap(item=>item.companyMarks ?? []).filter(mark=>mark.kind==="image");
+  assert.equal(localSources.length,9);
+  for(const mark of localSources) {
+    if(mark.kind!=="image") continue;
+    assert.ok(existsSync(resolve(process.cwd(),"public",mark.src.slice(1))),`Missing local logo ${mark.src}`);
+  }
+  const fallbacks=experiences.flatMap(item=>item.companyMarks ?? []).filter(mark=>mark.kind==="initials");
+  assert.deepEqual(fallbacks.map(mark=>mark.kind==="initials"?mark.value:""),["C"]);
+  assert.ok(localSources.some(mark=>mark.kind==="image"&&mark.src==="/images/companies/its-tekno-sains.webp"));
+  assert.equal(localSources.filter(mark=>mark.kind==="image"&&mark.src==="/images/companies/pdpm-its.webp").length,2);
 });
 test("projects require distinct slugs and safe asset paths",()=>{
   const item={sourcePage:13,name:"Test",slug:"sample",status:"preview",category:"Data",stack:["SQL"],summary:"Test",featured:true,

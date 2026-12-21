@@ -139,14 +139,79 @@ test("a pending clipboard request disables submission and retains the draft on f
   await expect(message).toHaveValue("Local draft");
 });
 
-test("source-based timeline and skills disclosures",async({page})=>{
-  await page.goto("/");
-  await expect(page.locator("#experience details")).toHaveCount(5);
+test("CV experience timeline covers all nine roles, logos, accessibility and responsive layouts",async({page})=>{
+  test.setTimeout(120000);
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/#experience");
+  await expect(page.locator("#experience")).toHaveAttribute("data-experience-count","9");
+  const cards=page.locator("#experience [data-experience]");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0).locator("h3")).toHaveText("HR Data Analyst Intern at Payroll & Management System");
+  await expect(cards.nth(0)).toContainText("Sep 2026 – Present");
+  await expect(cards.nth(1).locator("h3")).toHaveText("Research Assistant (Analyst)");
+  await expect(cards.nth(2).locator("h3")).toHaveText("AI Product Manager Intern");
+  await expect(page.getByRole("button",{name:"View All Experiences"})).toHaveAttribute("aria-expanded","false");
+  const firstDetails=cards.first().locator("details");
+  const disclosure=firstDetails.locator("summary");
+  await disclosure.focus();
+  await page.keyboard.press("Enter");
+  await expect(firstDetails).toHaveAttribute("open","");
+  await expect(firstDetails.getByText(/BOM yield/)).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(firstDetails).not.toHaveAttribute("open","");
+
+  await page.getByRole("button",{name:"View All Experiences"}).click();
+  await expect(cards).toHaveCount(9);
+  await expect(page.getByRole("button",{name:"Show Fewer Experiences"})).toHaveAttribute("aria-expanded","true");
+  await expect(cards.nth(3).locator("h3")).toHaveText("Marketing Data Analyst Intern at Commercial & Customer Relations Department");
+  await expect(cards.nth(8).locator("h3")).toHaveText("E-Numerator Freelance");
+  await expect(cards.nth(4)).toContainText("Apr 2026 – Jun 2026");
+  await expect(cards.nth(5)).toContainText("Aug 2025 – Dec 2025");
+  await expect(cards.nth(8)).toContainText("Dec 2023 – Jan 2024");
+  await expect(page.locator("#experience [data-logo-image]")).toHaveCount(9);
+  await expect(page.locator("#experience [data-logo-fallback='true']")).toHaveCount(1);
+  await expect(page.locator("#experience [data-logo-count='2']")).toHaveCount(1);
+  await page.evaluate(async()=>{
+    const images=[...document.querySelectorAll<HTMLImageElement>("#experience img[data-logo-image]")];
+    await Promise.all(images.map(image=>{image.loading="eager";return image.decode();}));
+  });
+  const imagesOk=await page.locator("#experience img[data-logo-image]").evaluateAll(images=>images.every(img=>(img as HTMLImageElement).naturalWidth>0));
+  expect(imagesOk).toBe(true);
+  await cards.first().locator("summary").click();
+  await expect(firstDetails).toHaveAttribute("open","");
+  const desktopAudit=await new AxeBuilder({page}).analyze();
+  expect(desktopAudit.violations.map(item=>({id:item.id,nodes:item.nodes.map(node=>({target:node.target,html:node.html,summary:node.failureSummary}))})),"Desktop accessibility audit details").toEqual([]);
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+  await page.screenshot({path:`review/karina/${test.info().project.name}/experience-full-1440.png`,fullPage:true,animations:"disabled"});
+  await page.getByRole("button",{name:"Show Fewer Experiences"}).click();
+  await expect(cards).toHaveCount(3);
+
+  for(const [width,height] of [[360,800],[390,844],[768,700],[1024,768],[1440,900],[1920,1080]]) {
+    await page.setViewportSize({width,height});
+    const alreadyExpanded=page.getByRole("button",{name:"Show Fewer Experiences"});
+    if(await alreadyExpanded.count()) await alreadyExpanded.click();
+    const viewAll=page.getByRole("button",{name:"View All Experiences"});
+    await viewAll.click();
+    await expect(page.locator("#experience [data-experience]")).toHaveCount(9);
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+    expect(overflow,`horizontal overflow at ${width}px`).toBe(false);
+    await page.locator("#experience [data-experience]").first().locator("summary").click();
+    if(width===390) {
+      const mobileAudit=await new AxeBuilder({page}).analyze();
+      expect(mobileAudit.violations.map(item=>({id:item.id,nodes:item.nodes.map(node=>({target:node.target,html:node.html,summary:node.failureSummary}))})),"Mobile accessibility audit details").toEqual([]);
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+      await page.screenshot({path:`review/karina/${test.info().project.name}/experience-full-390.png`,fullPage:true,animations:"disabled"});
+    }
+    if(width===360||width===390||width===768||width===1024||width===1440||width===1920) {
+      const broken=await page.locator("#experience img[data-logo-image]").evaluateAll(images=>images.some(img=>!(img as HTMLImageElement).complete||(img as HTMLImageElement).naturalWidth===0));
+      expect(broken,`broken company logo at ${width}px`).toBe(false);
+    }
+    await page.getByRole("button",{name:"Show Fewer Experiences"}).click();
+  }
+
   await expect(page.locator("#organizations details:not(#committees)")).toHaveCount(4);
   await expect(page.locator("#certifications article")).toHaveCount(7);
   await expect(page.locator("#publications article")).toHaveCount(2);
-  await page.locator("#experience summary").first().click();
-  await expect(page.locator("#experience details[open] p")).toContainText("22+");
   await page.locator("#committees summary").click();
   await expect(page.locator("#committees li:visible")).toHaveCount(14);
   await page.getByRole("button",{name:"View all skills"}).click();

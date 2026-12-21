@@ -1,8 +1,8 @@
 import { profileSchema } from "./schema";
 import { preview } from "./mode";
 
-// Editorial headline, not a position or an employment claim.
-export const proposedHeadline = "Data Scientist & Analytics Professional";
+// Role label taken from the latest CV.
+export const proposedHeadline = "Data Analyst & Reporting";
 export const profile = profileSchema.parse({
   status: "published",
   name: "Karina Wahyu",
