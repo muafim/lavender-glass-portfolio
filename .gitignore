@@ -36,3 +36,11 @@ Thumbs.db
 !/artwork/karina-social.mjs
 /qa/compare.mjs
 /qa/performance.mjs
+/.cms*/
+/karina-cms-design/
+
+# Supabase CLI local state and database dumps
+/supabase/.temp/
+/supabase/.branches/
+*.sqlite*
+*.dump

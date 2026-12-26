@@ -33,7 +33,7 @@ test("only a configured public HTTPS origin can identify an indexable site",()=>
   assert.equal(allowIndexing(origin,false,"preview"),false);
 });
 test("recipient alone keeps delivery disabled",async()=>{
-  const config = mailConfig({CONTACT_TO:"nyambik132@gmail.com"});
+  const config = mailConfig({CONTACT_TO:"karinawys24@gmail.com"});
   assert.equal(config,undefined);
   let attempted = false;
   const response = await handleContact(request(payload),config,async()=>{attempted=true;throw Error();});

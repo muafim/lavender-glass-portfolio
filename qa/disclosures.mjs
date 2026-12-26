@@ -13,12 +13,17 @@ await local(async base=>{
       const page = await context.newPage();
       await page.goto(base,{waitUntil:"networkidle"});
       await page.getByRole("button",{name:"View all skills"}).click();
+      await expect(page.locator("#experience article")).toHaveCount(3);
+      await page.getByRole("button",{name:"View All Experiences"}).click();
+      await expect(page.locator("#experience article")).toHaveCount(9);
       for(const summary of await page.locator("details summary").all()) await summary.click();
-      await expect(page.locator("details[open]")).toHaveCount(10);
+      await expect(page.locator("#experience details[open]")).toHaveCount(9);
+      await expect(page.locator("#organizations details[open]")).toHaveCount(5);
       const work = page.locator("#experience");
-      for (const phrase of ["22+ terminals","25+ user interviews","25 lectures","six analytical reports in three months","458 survey responses","90+ records","K-Modes"]) {
+      for (const phrase of ["22+ container terminals","25+ user interviews","25 lecturers","6 periodic analytical reports within 3 months","458 survey responses","90+ records","K-Modes","30+ respondents"]) {
         await expect(work).toContainText(phrase);
       }
+      await expect(page.locator("#publications")).toContainText("2025 conference · Published 2026 · Co-author");
       await expect(page.locator("#committees li:visible")).toHaveCount(14);
       await expect(page.locator("#tool-list li:visible")).toHaveCount(13);
       await page.evaluate(async ()=>{

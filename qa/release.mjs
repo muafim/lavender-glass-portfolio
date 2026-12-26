@@ -10,8 +10,8 @@ const indexable = !!origin && (!process.env.VERCEL_ENV || process.env.VERCEL_ENV
 const pages = ["/","/projects", ...["social-issue-case-mapping","operational-kudata-dashboard","waste-generation-distribution","indonesia-economic-dashboard","spatial-analysis","air-quality-forecasting","palm-oil-production-forecasting","mobile-phone-price-classification","wore","buyer"].map(slug=>"/projects/"+slug)];
 const samples = ["customer-churn-prediction","indonesian-sentiment-nlp","demand-forecasting-pipeline"];
 const media = ["sample-4.webp","sample-5.webp","sample-6.webp","churn.svg","forecast.svg","sentiment.svg"];
-const forbidden = [...samples,...media,"Firdaus","Mu'afi","Mu’afi","muafi","M8 29V12h10","sculpture.webp","sculpture-small.webp","Customer Churn Prediction","Indonesian Sentiment","Demand Forecasting Pipeline","Data Science Graduate","IndoBERT","SHAP to inspect","CONTACT_TO","CONTACT_FROM","RESEND_API_KEY"];
-const secrets = /(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:re_|sk_live_|github_pat_|ghp_)[A-Za-z0-9_-]{22,}|\bAKIA[A-Z0-9]{16}\b)/;
+const forbidden = ["nyambik132","Muhammad Firdaus",...samples,...media,"Firdaus","Mu'afi","Mu’afi","muafi","M8 29V12h10","sculpture.webp","sculpture-small.webp","Customer Churn Prediction","Indonesian Sentiment","Demand Forecasting Pipeline","Data Science Graduate","IndoBERT","SHAP to inspect","CONTACT_TO","CONTACT_FROM","RESEND_API_KEY","SUPABASE_SERVICE_ROLE_KEY","CMS_MIGRATION_EMAIL","sb_publishable_","portfolio_commit"];
+const secrets = /(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:re_|sb_secret_|sk_live_|github_pat_|ghp_)[A-Za-z0-9_-]{22,}|\bAKIA[A-Z0-9]{16}\b)/;
 const result = {scanned:0,clientFiles:0,http:{},secrets:0,previewMatches:0};
 async function scan(path,publicOutput) {
   for(const file of await readdir(path,{recursive:true,withFileTypes:true})) {
@@ -24,7 +24,13 @@ async function scan(path,publicOutput) {
     if(forbidden.some(marker=>text.includes(marker))) result.previewMatches++;
   }
 }
-for (const root of ["src","tests","unit","artwork","qa"]) await scan(root,false);
+for (const root of ["src","tests","unit","artwork","qa","cms-tests","scripts"]) await scan(root,false);
+for (const file of await readdir(".next/server",{recursive:true,withFileTypes:true})) {
+  if(!file.isFile() || !file.name.endsWith(".nft.json")) continue;
+  const trace=JSON.parse(await readFile(join(file.parentPath,file.name),"utf8"));
+  const privateFile=/(?:^|\/)(?:\.cms[^/]*|\.qa|review|karina-cms-design|\.env\.local)(?:\/|$)|\.(?:pdf|zip|sqlite(?:-wal|-shm)?)$/i;
+  assert.ok(!trace.files.some(path=>privateFile.test(path.replaceAll("\\","/"))),"Local-only file in "+file.name);
+}
 for (const root of [".next/static","public"]) await scan(root,true);
 for(const file of await readdir(".next/server/app",{recursive:true,withFileTypes:true})){
   if(!file.isFile() || !/\.(html|rsc|segment|body|meta)$/.test(file.name)) continue;
@@ -33,7 +39,7 @@ for(const file of await readdir(".next/server/app",{recursive:true,withFileTypes
   if(secrets.test(content)) result.secrets++;
   if(forbidden.some(marker=>content.includes(marker))) result.previewMatches++;
 }
-for(const file of ["README.md",".env.example","next.config.ts","package.json","package-lock.json","playwright.config.ts"]){
+for(const file of ["README.md","SUPABASE.md",".env.example","next.config.ts","package.json","package-lock.json","playwright.config.ts"]){
   if(secrets.test(await readFile(file,"utf8"))) result.secrets++;
   result.scanned++;
 }
@@ -70,7 +76,7 @@ await local(async base=>{
       }
       if (path==="/") {
         const links=Array.from(payload.matchAll(/href="mailto:([^"]+)"/g),match=>match[1]);
-        assert.deepEqual(links,["nyambik132@gmail.com","nyambik132@gmail.com"]);
+        assert.deepEqual(links,["karinawys24@gmail.com","karinawys24@gmail.com"]);
         assert.ok(payload.includes("Copy Draft"));
       }
       assert.equal(payload.includes('name="robots" content="noindex'),!indexable);

@@ -15,6 +15,7 @@ const jakarta = localFont({
 
 export const metadata: Metadata = {
   title: "Karina Wahyu | Portfolio",
+  icons: { icon: "/icon.svg" },
   robots: { index: false, follow: false },
 };
 

@@ -2,20 +2,35 @@
   "name": "karina-wahyu-portfolio",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": "22.x" },
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
+    "cms:migrate": "tsx scripts/migrate.ts",
+    "cms:types": "tsx scripts/pg-fixture.ts --generate",
+    "test:postgres": "tsx scripts/test-postgres.ts",
+    "test:writers": "tsx scripts/test-reviewed-writers.ts",
+    "cms:setup": "tsx scripts/cms.ts setup",
+    "cms:export": "tsx scripts/cms.ts export",
+    "cms:seed": "tsx scripts/cms.ts seed",
+    "test:cms": "playwright test --config playwright.cms.ts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src tests unit playwright.config.ts next.config.ts",
+    "lint": "eslint src tests unit scripts cms-tests playwright.cms.ts playwright.config.ts next.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
-    "test:unit": "tsx --test unit/*.test.ts"
+    "test:unit": "tsx --test unit/*.test.ts",
+    "cms:recovery": "tsx scripts/cms.ts recovery"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.2.0",
     "@fontsource/jetbrains-mono": "^5.2.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "lucide-react": "^1.95.0",
     "next": "^16.0.0",
+    "pdf-lib": "^1.17.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "sharp": "^0.35.6",
@@ -28,10 +43,12 @@
     "@iconify-json/vscode-icons": "^1.2.108",
     "@playwright/test": "^1.56.0",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.39.0",
     "eslint-config-next": "^16.0.0",
+    "pg": "^8.23.1",
     "tsx": "^4.23.16",
     "typescript": "^5.9.0"
   }

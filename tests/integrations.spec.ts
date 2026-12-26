@@ -39,7 +39,7 @@ test("all review pages have local navigation targets, metadata and readable gall
     await expect(page.locator("img:not([alt])")).toHaveCount(0);
     for(const href of await page.locator("a").evaluateAll(list=>list.map(el=>el.getAttribute("href")!))){
       const link=new URL(href,page.url());
-      if (link.protocol === "mailto:") { expect(link.pathname).toBe("nyambik132@gmail.com"); continue; }
+      if (link.protocol === "mailto:") { expect(link.pathname).toBe("karinawys24@gmail.com"); continue; }
       if (link.origin !== new URL(page.url()).origin) {
         expect(link.protocol).toBe("https:");
         expect(["www.instagram.com","www.linkedin.com","scholar.its.ac.id","books.google.co.id"]).toContain(link.hostname);

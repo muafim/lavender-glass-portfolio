@@ -174,3 +174,17 @@ test("scroll spy settles on the correct target with smooth motion enabled", asyn
     await expect(page.locator("#"+id)).toBeInViewport();
   }
 });
+
+test("production disables local editor, authentication, uploads and private media", async ({request}) => {
+ test.skip(Boolean(process.env.PREVIEW_DEV), "Production server check")
+ for(const route of ["/admin/login","/admin/profile","/admin","/admin/site","/api/media/studio","/api/media/avatar"]){
+ const res=await request.get(route)
+ expect([404,307,200]).toContain(res.status())
+ if(res.status()===200){
+ const body=await res.text()
+ expect(body).toMatch(/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_REDIRECT;|Page not found/i)
+ expect(body).not.toMatch(/Portfolio Administrator|Email address|Draft saved|studio.webp/)
+ }
+ }
+ for(const operation of ["auth","upload","content"])expect((await request.post("/api/admin/"+operation,{data:{}})).status()).toBe(404)
+})

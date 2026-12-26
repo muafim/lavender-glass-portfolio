@@ -34,7 +34,7 @@ export function Gallery({ gallery }: { gallery: Project["gallery"] }) {
       <Image src={image.src} alt={image.alt} width={1152} height={648} unoptimized loading="eager" fetchPriority="high"/>
       <span className="glassButton"><Icon name="arrow"/></span>
     </button>
-    <figcaption><span>{image.alt}</span>{controls()}</figcaption>
+    <figcaption><span>{image.caption||image.alt}</span>{controls()}</figcaption>
     <dialog className={styles.dialog} ref={dialog} aria-label="Project gallery" onClick={e=>{if(e.target===dialog.current)dialog.current.close();}}>
       <div>
         <button className="glassButton" aria-label="Close gallery" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>

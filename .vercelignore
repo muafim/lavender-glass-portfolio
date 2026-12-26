@@ -1,0 +1,18 @@
+.cms*/
+.qa/
+.env*
+karina-cms-design/
+design-reference/
+design reference/
+review/
+screenshots/
+test-results/
+playwright-report/
+*.pdf
+*.zip
+*.sqlite*
+supabase/.temp/
+supabase/.branches/
+*.dump
+/artwork/
+/supabase/review/

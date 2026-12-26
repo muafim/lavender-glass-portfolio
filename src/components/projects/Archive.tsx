@@ -6,7 +6,7 @@ import type { ProjectCard } from "@/content/schema";
 import { ProjectCards } from "./ProjectCards";
 import styles from "./Projects.module.css";
 
-export function Archive({ items }: { items: ProjectCard[] }) {
+export function Archive({ items,base="" }: {base?:string; items: ProjectCard[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const categories = [...new Set(items.map(item => item.category))].sort((a,b) => a.localeCompare(b,"en"));
@@ -31,7 +31,7 @@ export function Archive({ items }: { items: ProjectCard[] }) {
     history.replaceState(null, "", url);
   }
   const results = filterProjects(items, query, category);
-  if (!items.length) return <div className={styles.panel}><h2>No published projects yet</h2><Link className="glassButton" href="/">Return home</Link></div>;
+  if (!items.length) return <div className={styles.panel}><h2>No published projects yet</h2><Link className="glassButton" href={base||"/"}>Return home</Link></div>;
   return <>
     <div className={styles.toolbar}>
       <div role="group" aria-label="Category filters">
@@ -45,7 +45,7 @@ export function Archive({ items }: { items: ProjectCard[] }) {
       </label>
     </div>
     <span className={styles.count} role="status">{results.length} matching {results.length === 1 ? "project" : "projects"}</span>
-    {results.length ? <ProjectCards items={results}/> : <div className={styles.panel}>
+    {results.length ? <ProjectCards base={base} items={results}/> : <div className={styles.panel}>
       <h2>No matching projects found</h2>
       <p className={styles.copy}>Try another keyword or clear the selected category.</p>
       <button type="button" className="glassButton" onClick={()=>update("","")}>Reset filters</button>
