@@ -1,0 +1,200 @@
+--- a/staging-normal-writer-59c19b53.sql
++++ b/staging-normal-writer.sql
+@@ -41 +41,4 @@
+-  parent_written boolean;
++  intent jsonb := batches->'intent'; op text := intent->>'action'; module_name text := intent->>'module';
++  desired text; source_status text;
++  requested int; old_work int; old_live int; work_slot int; live_slot int;
++  move_work boolean; move_live boolean;
+@@ -53 +56 @@
+-     or batches - (tables || array['private_state','media_assets']) <> '{}'::jsonb then
++     or batches - (tables || array['private_state','media_assets','intent']) <> '{}'::jsonb then
+@@ -124 +127 @@
+-      case when k=any(children) then x else x-'slug'-'display_order' end row_data
++      case when k in ('project_media','project_sections') then x else x-'slug'-'display_order' end row_data
+@@ -128 +131 @@
+-      case when k=any(children) then x else x-'slug'-'display_order' end row_data
++      case when k in ('project_media','project_sections') then x else x-'slug'-'display_order' end row_data
+@@ -137,39 +140,143 @@
+-  select count(*),min(id),
+-         exists(select 1 from delta where not (k=any(children)) and new_row is not null)
+-    into changed,target,parent_written from owners;
+-  if changed <> 1 or target is null then raise exception 'Expected one changed record'; end if;
+-  -- A partial payload cannot discard a draft or its children by omission.
+-  -- The CMS always submits a new or updated parent version with a child change.
+-  if not parent_written then raise exception 'Expected an explicit parent edit'; end if;
+-  if exists (
+-    select 1 from unnest(tables) k, lateral jsonb_array_elements(prior->k) p
+-    join lateral jsonb_array_elements(proposed->k) n
+-      on n->>'id'=p->>'id' and n->>'status'=p->>'status'
+-    where not (k=any(children)) and p->>'id'<>target and
+-      (p->'display_order' is distinct from n->'display_order' or
+-       (prior#>'{private_state,details}')->(p->>'id')->'position'
+-         is distinct from state->'details'->(p->>'id')->'position')
+-      and not exists(select 1 from jsonb_array_elements(
+-        case when k in ('skills','tools') then (proposed->'skills') || (proposed->'tools')
+-        else proposed->k end) x
+-        where x->>'id'=target and (
+-          (prior#>'{private_state,details}')->target->'position'
+-            is distinct from state->'details'->target->'position'
+-          or not exists (
+-            select 1 from jsonb_array_elements(
+-              case when k in ('skills','tools') then (prior->'skills') || (prior->'tools')
+-              else prior->k end) y
+-            where y->>'id'=target and y->>'status'='published' and x->>'status'='published'
+-              and y->'display_order'=x->'display_order'
+-          ) and x->>'status'='published'
+-        ))
+-  ) then raise exception 'Unrelated order change'; end if;
+-  if exists(
+-    select 1 from jsonb_each(prior#>'{private_state,details}') d
+-    where d.key<>target and (d.value-'position') is distinct from ((state->'details'->d.key)-'position')
+-  ) then raise exception 'Unrelated record metadata changed'; end if;
+-  if exists (
+-    select 1 from jsonb_each(state->'details') as d
+-    where jsonb_typeof(d.value->'position') is distinct from 'number'
+-      or d.value->>'position' !~ '^[0-9]{1,5}$'
+-  ) then raise exception 'Invalid record position'; end if;
++  select count(*),min(id) into changed,target from owners;
++  -- The authenticated wrapper authorizes the actor. The transient intent
++  -- identifies the one command and is never persisted in private_state.
++  if changed=0 and intent is not null then
++    target := intent->>'id';
++  elsif changed<>1 or target is null then
++    raise exception 'Expected one changed record';
++  end if;
++  if exists(select 1 from jsonb_array_elements(proposed->'media_assets') a where a->>'id'=target) then
++    if intent is not null or changed<>1 then raise exception 'Invalid media edit'; end if;
++    if state-'media' is distinct from (prior->'private_state')-'media' or exists (
++      select 1 from unnest(tables) k, lateral jsonb_array_elements(prior->k) p
++       where not exists(select 1 from jsonb_array_elements(proposed->k) n where n=p-'slug')
++    )
++      then raise exception 'Unrelated order or metadata change'; end if;
++  else
++    if jsonb_typeof(intent) is distinct from 'object'
++       or intent->>'id' is distinct from target or op is null or op not in ('draft','publish','archive')
++       or module_name is null or not (module_name=any(tables)) or module_name=any(children)
++       or module_name='tools' or jsonb_typeof(intent->'children') is distinct from 'array'
++       or jsonb_typeof(intent->'position') is distinct from 'number'
++       or intent->>'position' !~ '^[0-9]{1,5}$'
++    then raise exception 'Expected explicit edit intent'; end if;
++    requested := (intent->>'position')::integer;
++    old_group := prior->module_name;
++    new_group := proposed->module_name;
++    if module_name='skills' then
++      old_group := old_group || (prior->'tools');
++      new_group := new_group || (proposed->'tools');
++    end if;
++    desired := case op when 'draft' then 'draft' when 'publish' then 'published' else 'archived' end;
++    if not exists(select 1 from jsonb_array_elements(new_group) n
++                  where n->>'id'=target and n->>'status'=desired)
++       or (op<>'draft' and exists(select 1 from jsonb_array_elements(new_group) n
++                  where n->>'id'=target and n->>'status'<>desired))
++       or (op='archive' and not exists(select 1 from jsonb_array_elements(old_group) p
++                  where p->>'id'=target and p->>'status'<>'archived'))
++    then raise exception 'Invalid target or transition'; end if;
++
++    -- Draft edits may only change the shared modification timestamp on the
++    -- published version. Archive carries the working copy, including its
++    -- children, into the archive. Published redirects retire on archive.
++    if op in ('draft','archive') then
++      source_status := case when op='draft' then 'published'
++        when exists(select 1 from jsonb_array_elements(old_group) p
++                    where p->>'id'=target and p->>'status'='draft') then 'draft'
++        else 'published' end;
++      foreach t in array tables loop
++        if op='archive' and t='project_redirects' then continue; end if;
++        if (select coalesce(jsonb_agg(x-'updated_at'-'status'-'slug' order by x->>'id'),'[]')
++            from jsonb_array_elements(prior->t) x
++            where coalesce(x->>'project_id',x->>'profile_id',x->>'organization_id',x->>'id')=target
++              and x->>'status'=source_status)
++           is distinct from
++           (select coalesce(jsonb_agg(x-'updated_at'-'status'-'slug' order by x->>'id'),'[]')
++            from jsonb_array_elements(proposed->t) x
++            where coalesce(x->>'project_id',x->>'profile_id',x->>'organization_id',x->>'id')=target
++              and x->>'status'=case when op='draft' then 'published' else 'archived' end)
++        then raise exception 'Transition changed protected version in %',t; end if;
++      end loop;
++    end if;
++
++    -- Match the independent list of expected child keys, including statuses.
++    -- An edited parent alone never grants permission to drop a child.
++    if array(select k||':'||(x->>'status')||':'||(x->>'id')
++             from unnest(children) k, lateral jsonb_array_elements(proposed->k) x
++             where coalesce(x->>'project_id',x->>'profile_id',x->>'organization_id')=target order by 1)
++       is distinct from array(select v from jsonb_array_elements_text(intent->'children') v order by v)
++      then raise exception 'Incomplete or unexpected child records'; end if;
++
++    if exists (
++      select 1 from jsonb_each(prior#>'{private_state,details}') d
++      where d.key<>target and (d.value-'position') is distinct from ((state->'details'->d.key)-'position')
++    ) then raise exception 'Unrelated record metadata changed'; end if;
++    if exists (
++      select 1 from jsonb_each(state->'details') d
++      where jsonb_typeof(d.value->'position') is distinct from 'number'
++        or d.value->>'position' !~ '^[0-9]{1,5}$'
++    ) then raise exception 'Invalid record position'; end if;
++
++    -- Only the named module may move. The three dependent tables mirror
++    -- their parent's position and do not define a separate sibling list.
++    if exists (
++      select 1 from unnest(tables) k, lateral jsonb_array_elements(prior->k) p
++      join lateral jsonb_array_elements(proposed->k) n
++        on n->>'id'=p->>'id' and n->>'status'=p->>'status'
++      where not (k=any(children)) and (case when k='tools' then 'skills' else k end)<>module_name
++        and (p->'display_order' is distinct from n->'display_order' or
++             (prior#>'{private_state,details}')->(p->>'id')->'position'
++               is distinct from state->'details'->(p->>'id')->'position')
++    ) then raise exception 'Unrelated order change'; end if;
++    if exists (
++      select 1 from (values ('hero_settings','profiles','profile_id'),
++        ('organization_roles','organizations','organization_id'),
++        ('project_redirects','projects','project_id')) m(child,parent,fk),
++        lateral jsonb_array_elements(proposed->m.child) c
++      where not exists(select 1 from jsonb_array_elements(proposed->m.parent) p
++        where p->>'id'=c->>m.fk and p->>'status'=c->>'status' and p->'display_order'=c->'display_order')
++    ) then raise exception 'Unrelated child order change'; end if;
++
++    -- Replay repository.position() from the locked prior graph. Rank the
++    -- siblings without the target, then insert it once at the clamped slot.
++    -- Stable ties use the previous inventory order, never client array order.
++    old_work := (prior#>'{private_state,details}')->target->>'position';
++    select (p->>'display_order')::int into old_live from jsonb_array_elements(old_group) p
++      where p->>'id'=target and p->>'status'='published';
++    move_work := op<>'archive' and old_work is distinct from requested;
++    move_live := op='publish' and old_live is distinct from requested;
++    if module_name in ('profiles','about_sections','contact_settings','site_settings') and move_work
++      then raise exception 'Permanent section cannot move'; end if;
++    select least(greatest(requested,1),count(distinct p->>'id')+1),
++           least(greatest(requested,1),count(*) filter(where p->>'status'='published')+1)
++      into work_slot, live_slot from jsonb_array_elements(old_group) p where p->>'id'<>target;
++    if changed=0 and not ((move_work and old_work is distinct from work_slot)
++                          or (move_live and old_live is distinct from live_slot))
++      then raise exception 'Expected one changed record'; end if;
++    if exists (
++      with siblings as (
++        select a.id,a.ord,((prior#>'{private_state,details}')->a.id->>'position')::int w,
++          max((x->>'display_order')::int) filter(where x->>'status'='published') l,
++          bool_and(x->>'status'='published') clean
++        from jsonb_array_elements_text(prior#>'{private_state,order}') with ordinality a(id,ord)
++        join jsonb_array_elements(old_group) x on x->>'id'=a.id
++        where a.id<>target group by a.id,a.ord
++      ), ranked as (
++        select *,row_number() over(order by w,ord) wi,row_number() over(order by l nulls last,ord) li
++        from siblings
++      ), shifted as (
++        select *,case when move_work then wi+(wi>=work_slot)::int else w end nw,
++                 case when move_live and l is not null then li+(li>=live_slot)::int else l end nl
++        from ranked
++      ), expected_positions as (
++        select id,case when clean and l is distinct from nl then nl else nw end work_pos,nl live_pos
++          from shifted
++        union all select target,case when move_work then work_slot else old_work end,
++          case when op='archive' then null when move_live then live_slot else old_live end
++      )
++      select 1 from jsonb_array_elements(new_group) n left join expected_positions e on e.id=n->>'id'
++      where e.id is null or (state->'details'->e.id->>'position')::int is distinct from e.work_pos
++        or (n->>'display_order')::int is distinct from
++           (case when n->>'status'='published' then e.live_pos else e.work_pos end)
++    ) then raise exception 'Unrelated order change or invalid sibling shift'; end if;
++  end if;

@@ -68,7 +68,7 @@ test("profile links, real portrait and withheld downloads", async ({page})=>{
   await expect(page.getByRole("link",{name:"Instagram"})).toHaveAttribute("href","https://www.instagram.com/karinavnl/");
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(2);
   for (const selector of ["#home section:first-of-type", "#contact"]) {
-    await expect(page.locator(selector).first().locator('a[href^="mailto:"]')).toHaveAttribute("href","mailto:nyambik132@gmail.com");
+    await expect(page.locator(selector).first().locator('a[href^="mailto:"]')).toHaveAttribute("href","mailto:karinawys24@gmail.com");
   }
   const layers = await page.locator("figure").evaluate(el=>[...el.querySelectorAll("*")].map(node=>{
     const css=getComputedStyle(node);

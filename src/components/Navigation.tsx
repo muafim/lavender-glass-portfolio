@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image"
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Icon } from "./Icon";
@@ -11,10 +12,10 @@ const sections = [
 ] as const;
 type Section = typeof sections[number][0];
 
-export function Navigation({ profile, limited = false }: { limited?: boolean; profile: {name:string; role:string} }) {
+export function Navigation({ profile, limited = false,base="" }: {base?:string; limited?: boolean; profile: {name:string; role:string;logo?:string;contact?:boolean} }) {
   const path = usePathname();
-  const home = path === "/";
-  const href = (id: Section) => home ? "#" + id : id === "projects" ? "/projects" : limited ? "/" : "/#" + id;
+  const home = path === "/" || path===base;
+  const href = (id: Section) => home ? "#" + id : id === "projects" ? base+"/projects" : limited ? base+"/" : (base||"/")+"#" + id;
   const [expanded, setExpanded] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<Section>(home ? "home" : "projects");
@@ -33,7 +34,7 @@ export function Navigation({ profile, limited = false }: { limited?: boolean; pr
       const edge = (header.current?.getBoundingClientRect().bottom ?? 80) + 36;
       const bottom = document.documentElement.scrollHeight - window.innerHeight - window.scrollY < 4;
       const current = nodes.filter(({ element }) => element && element.getBoundingClientRect().top <= edge).at(-1);
-      setActive(bottom && window.scrollY > 0 ? "contact" : current?.id ?? "home");
+      setActive(bottom && profile.contact!==false && window.scrollY > 0 ? "contact" : current?.id ?? "home");
     };
     const events = ["scroll", "resize", "hashchange", "pageshow"];
     events.forEach(name => window.addEventListener(name, sync, {passive: true}));
@@ -44,7 +45,7 @@ export function Navigation({ profile, limited = false }: { limited?: boolean; pr
       observer.disconnect();
       events.forEach(name => window.removeEventListener(name, sync));
     };
-  }, [home]);
+  }, [home,profile.contact]);
   useEffect(() => {
     if (!expanded) return;
     const outside = (event: Event) => {
@@ -67,9 +68,9 @@ export function Navigation({ profile, limited = false }: { limited?: boolean; pr
       onKeyDown={event => { if (event.key === "Escape") dismiss(); }}>
       <nav className={styles.shell} aria-label="Main">
         <a className={styles.brand} href={href("home")} onClick={() => setExpanded(false)}>
-          <svg className={styles.mark} viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          {profile.logo?<Image className={styles.mark} unoptimized width={40} height={40} src={profile.logo} alt=""/>:<svg className={styles.mark} viewBox="0 0 40 40" fill="none" aria-hidden="true">
             <path d="M6 10v20M17 10 7 20l10 10M18 10l4 20 5-12 4 12 4-20" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
+          </svg>}
           <span>{profile.name}<small>{profile.role}</small></span>
         </a>
         <button ref={toggle} aria-expanded={expanded} aria-label={expanded ? "Close menu" : "Open menu"}
@@ -89,12 +90,12 @@ export function Navigation({ profile, limited = false }: { limited?: boolean; pr
           <Icon name={expanded ? "close" : "menu"} size={21} />
         </button>
         <div className={styles.items} id="nav-items" data-open={expanded}>
-          {sections.filter(([id]) => !limited || id === "home" || id === "projects").map(([id,label]) => (
+          {sections.filter(([id]) => (!limited || id === "home" || id === "projects")&&(profile.contact!==false||id!=="contact")).map(([id,label]) => (
             <a key={id} tabIndex={expanded ? 0 : undefined} href={href(id)} aria-current={active === id ? (home ? "location" : "page") : undefined}
               onClick={dismiss}>{label}</a>
           ))}
         </div>
-        {!limited && <a href={href("contact")} className={`glassButton ${styles.talk}`}>
+        {!limited && profile.contact!==false && <a href={href("contact")} className={`glassButton ${styles.talk}`}>
           Let’s Talk <Icon name="arrow" size={16} />
         </a>}
       </nav>

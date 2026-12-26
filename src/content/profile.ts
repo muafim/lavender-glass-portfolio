@@ -1,3 +1,4 @@
+import { publicEmail } from "./contact-email";
 import { profileSchema } from "./schema";
 import { preview } from "./mode";
 
@@ -11,8 +12,7 @@ export const profile = profileSchema.parse({
   // Both social platforms and URLs are explicitly linked on page 1.
   linkedin: "https://www.linkedin.com/in/karina-wahyu-sri-utami/",
   instagram: "https://www.instagram.com/karinavnl/",
-  // Temporary public address. Keep the private CONTACT_TO setting in sync.
-  email: "nyambik132@gmail.com",
+  email: publicEmail,
   cv: null,
   github: null,
 });

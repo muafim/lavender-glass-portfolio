@@ -113,3 +113,6 @@
   .stage::before { background-image: url(/images/compact/splash.webp); }
   .water { background-image: url(/images/compact/ribbon.webp); }
 }
+.studio, .custom { position:absolute; height:auto; transform-origin:50% 50%; }
+.studio { width:204%; left:-47%; top:-61%; mask:url(/images/hero/studio-mask.svg) center/100% 100% no-repeat; }
+.custom { inset:0; width:100%; height:100%; object-fit:cover; mask:url(/images/hero/aperture.svg) center/100% 100% no-repeat; }

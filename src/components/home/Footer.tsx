@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { identity } from "@/content/profile";
+import type {Site} from "@/cms/site"
 import { Icon } from "../Icon";
 import styles from "./Home.module.css";
 
-export function Footer({ projectPage = false }: {projectPage?: boolean} = {}) {
+export function Footer({ data, projectPage = false }: {data:Site;projectPage?: boolean}) {
   return (
     <footer className={styles.footer}>
-      <span>© {new Date().getFullYear()} {identity.name}</span>
-      {projectPage ? <Link href="/projects">All Projects</Link> : <div>
+      <span>{data.settings.copyright.replaceAll("{year}",String(new Date().getFullYear()))} {data.settings.footer}</span>
+      {projectPage ? <Link href={data.base+"/projects"}>All Projects</Link> : <div>
         <a href="#organizations">Organizations</a>
         <a href="#certifications">Credentials</a>
       </div>}

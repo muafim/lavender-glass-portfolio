@@ -32,7 +32,15 @@ export const timelineEntry = z.object({
 }).refine(e => Boolean(e.detail || e.responsibilities?.length), "Timeline entries require details")
   .refine(e => (!e.end || (e.start && e.end >= e.start)) && (!e.expires || (e.start && e.expires >= e.start)) && !(e.ongoing && e.end), "Invalid timeline dates");
 
-const media = z.object({ src: z.string().regex(/^\/images\/[\w/-]+\.(png|webp|jpg|avif|svg)$/), alt: text });
+export const projectUrl = z.string().trim()
+  .regex(/^https?:\/\/[^/?#\s\\][^\s\\]*$/i)
+  .refine(safeLink)
+  .pipe(z.url({ protocol: /^https?$/ }));
+export const projectGithubUrl = projectUrl.refine(value => {
+  const url = new URL(value);
+  return /^(www\.)?github\.com$/.test(url.hostname) && url.pathname.length > 1;
+});
+const media = z.object({ src: z.string().regex(/^\/images\/[\w/-]+\.(png|webp|jpg|avif|svg)$/), alt: text, caption:text.optional() });
 export const projectSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   status: publication, name: text, studyTitle: text.optional(), category: text, summary: text, featured: z.boolean(),
@@ -40,7 +48,8 @@ export const projectSchema = z.object({
   gallery: z.array(media).min(1), overview: text, problem: text, objectives: text,
   methodology: text, implementation: text.optional(), results: text, limitations: text.optional(), lessons: text.optional(),
   sourcePage: z.number().int().positive(),
-  github: githubUrl.optional(), demo: httpsUrl.optional(),
+  github: projectGithubUrl.optional(), documentUrl: projectUrl.optional(),
+  presentationUrl: projectUrl.optional(), demo: projectUrl.optional(),
 }).refine(item => item.status !== "published" || !item.gallery.some(image => image.src.startsWith("/images/preview/")),
   "Replace preview artwork before publishing");
 export const collection = z.array(projectSchema).refine(
