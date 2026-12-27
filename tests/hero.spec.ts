@@ -39,6 +39,50 @@ for (const [width, height] of [[1440,900],[768,660],[390,844],[360,800],[1024,76
   });
 }
 
+test("work experience logos remain aligned without decorative timeline lines", async ({page}) => {
+  for (const width of [1440,768,390]) {
+    await page.setViewportSize({width,height:900});
+    await page.goto("/");
+    const experience = page.locator("#experience");
+    await expect(experience.getByRole("heading",{name:"Work Experience"})).toBeVisible();
+    await experience.scrollIntoViewIfNeeded();
+    await expect.poll(async () => experience.locator("img").evaluateAll(nodes =>
+      nodes.length > 0 && nodes.every(node => {
+        const image = node as HTMLImageElement;
+        return image.complete && image.naturalWidth > 0;
+      }),
+    ), {timeout:15000}).toBe(true);
+    const images = await experience.locator("img").evaluateAll(nodes => nodes.map(node => {
+      const image = node as HTMLImageElement;
+      return {src:image.getAttribute("src"), loaded:image.complete && image.naturalWidth > 0};
+    }));
+    expect(images.length).toBeGreaterThan(0);
+    expect(images.every(image => image.loaded),JSON.stringify(images)).toBe(true);
+    const result = await experience.evaluate(section => {
+      const list = section.querySelector<HTMLElement>('[class*="experienceList"]')!;
+      const items = [...section.querySelectorAll<HTMLElement>('[class*="experienceItem"]')];
+      const logos = [...section.querySelectorAll<HTMLElement>('[class*="companyLogo"]')];
+      return {
+        count: items.length,
+        connector: getComputedStyle(list,"::before").content,
+        dividers: items.map(item => getComputedStyle(item).borderTopStyle),
+        logos: logos.map(logo => {
+          const rect = logo.getBoundingClientRect();
+          return {visible: rect.width > 0 && rect.height > 0, aligned: rect.left < section.getBoundingClientRect().right};
+        }),
+      };
+    });
+    expect(result.count).toBe(3);
+    expect(result.connector).toBe("none");
+    expect(result.dividers).toEqual(["none","none","none"]);
+    expect(result.logos.every(logo => logo.visible && logo.aligned)).toBe(true);
+    await experience.screenshot({
+      path:"review/karina/" + test.info().project.name + "/experience-no-lines-" + width + ".png",
+      animations:"disabled",
+    });
+  }
+});
+
 test("mobile disclosure, focus return and sticky shell", async ({ page }) => {
   await page.setViewportSize({width:390, height:844});
   await page.goto("/");
